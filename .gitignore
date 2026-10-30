@@ -1,0 +1,25 @@
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Modelos de reconocimiento de voz
+vosk-model-*/
+models/
+
+# Claves privadas de IA
+.env
+.env.*
+!.env.example
+
+# Registros y pruebas
+*.log
+.pytest_cache/
+
+# Configuracion de VS Code
+.vscode/
