@@ -1,6 +1,8 @@
 
 import json
 import queue
+from contextlib import contextmanager
+from threading import Event
 
 import sounddevice as sd
 from vosk import Model, KaldiRecognizer
@@ -13,6 +15,7 @@ class ReconocimientoVoz:
         self.microfono = microfono
         self.frecuencia = frecuencia
         self.cola_audio = queue.Queue()
+        self._silenciado = Event()
 
         print("Cargando modelo de reconocimiento de voz...")
         self.modelo = Model(ruta_modelo)
@@ -21,6 +24,8 @@ class ReconocimientoVoz:
         )
 
     def recibir_audio(self, indata, frames, tiempo, estado):
+        if self._silenciado.is_set():
+            return
         if estado:
             print(estado)
 
@@ -38,7 +43,11 @@ class ReconocimientoVoz:
             callback=self.recibir_audio
         ):
             while True:
-                datos = self.cola_audio.get()
+                # Espera acotada para atender Ctrl+C también durante el silencio.
+                try:
+                    datos = self.cola_audio.get(timeout=0.2)
+                except queue.Empty:
+                    continue
 
                 if self.reconocedor.AcceptWaveform(datos):
                     resultado = json.loads(
@@ -60,3 +69,15 @@ class ReconocimientoVoz:
                 break
 
         self.reconocedor.Reset()
+
+    @contextmanager
+    def silenciar(self):
+        """Descarta la entrada mientras se reproduce voz y limpia lo pendiente."""
+        self._silenciado.set()
+        try:
+            yield
+        finally:
+            try:
+                self.reiniciar()
+            finally:
+                self._silenciado.clear()

@@ -1,12 +1,42 @@
 
 from pathlib import Path
 
-from src.voz.reconocimiento import ReconocimientoVoz
 from src.voz.sintesis import hablar
+from src.voz.activacion import ActivacionVoz
 from src.comandos.sistema import ejecutar_comando
 
 
+def atender(asistente):
+    """Conecta el estado de activación con la escucha y la respuesta hablada."""
+    activacion = ActivacionVoz(ejecutar_comando)
+    escucha = asistente.escuchar()
+    try:
+        for frase in escucha:
+            print("Tú:", frase)
+            respuesta, continuar = activacion.procesar(frase)
+            if respuesta is not None:
+                with asistente.silenciar():
+                    hablar(respuesta)
+            if not continuar:
+                break
+    finally:
+        escucha.close()
+
+
 def main():
+    try:
+        _iniciar()
+    except KeyboardInterrupt:
+        print("\nPCONDELL se ha detenido.")
+    except Exception as error:
+        print("Error durante la ejecución:", error)
+    finally:
+        print("Finalizando PCONDELL...")
+
+
+def _iniciar():
+    from src.voz.reconocimiento import ReconocimientoVoz
+
     print("=" * 40)
     print("       PCONDELL - ASISTENTE IA")
     print("=" * 40)
@@ -32,45 +62,15 @@ def main():
     # Saludo inicial
     hablar("PCONDELL está listo para ayudarte.")
 
-    print("Escuchando comandos...")
+    print("Di PCONDELL (o con del) y espera el saludo antes de dar una orden.")
+    print("Después de cada comando, vuelve a decir el nombre.")
     print("Puedes decir:")
     print("- Qué hora es")
     print("- Abrir calculadora")
     print("- Abrir bloc de notas")
     print("- Cerrar")
 
-    try:
-        # Escuchar continuamente
-        for frase in asistente.escuchar():
-
-            print("Tú:", frase)
-
-            # Procesar el comando reconocido
-            respuesta, continuar = ejecutar_comando(frase)
-
-            # Ignorar comandos desconocidos
-            if respuesta is None:
-                print("Comando no reconocido:", frase)
-                continue
-
-            # Responder mediante voz
-            hablar(respuesta)
-
-            # Limpiar audio pendiente y reiniciar Vosk
-            asistente.reiniciar()
-
-            # Finalizar cuando el usuario lo solicite
-            if not continuar:
-                break
-
-    except KeyboardInterrupt:
-        print("\nPCONDELL se ha detenido.")
-
-    except Exception as error:
-        print("Error durante la ejecución:", error)
-
-    finally:
-        print("Finalizando PCONDELL...")
+    atender(asistente)
 
 
 if __name__ == "__main__":
