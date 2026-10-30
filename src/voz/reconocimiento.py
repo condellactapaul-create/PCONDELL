@@ -31,8 +31,12 @@ class ReconocimientoVoz:
 
         self.cola_audio.put(bytes(indata))
 
-    def escuchar(self):
-        """Devuelve las frases reconocidas por Vosk."""
+    def escuchar(self, al_esperar=None):
+        """Devuelve frases y permite comprobar plazos sin transcripciones.
+
+        al_esperar debe ser breve: se ejecuta en el consumidor, no en el callback
+        de audio, antes de cada espera acotada de la cola.
+        """
 
         with sd.RawInputStream(
             samplerate=self.frecuencia,
@@ -43,6 +47,8 @@ class ReconocimientoVoz:
             callback=self.recibir_audio
         ):
             while True:
+                if al_esperar is not None:
+                    al_esperar()
                 # Espera acotada para atender Ctrl+C también durante el silencio.
                 try:
                     datos = self.cola_audio.get(timeout=0.2)

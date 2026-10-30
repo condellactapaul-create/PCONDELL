@@ -3,6 +3,8 @@ import re
 import subprocess
 from datetime import datetime
 
+from src.comandos.multimedia import ejecutar_multimedia
+
 
 _APLICACIONES = {
     "calculadora": ("calc.exe", "la calculadora"),
@@ -66,4 +68,4 @@ def ejecutar_comando(texto):
     if texto in ("qué hora es", "que hora es"):
         return f"Son las {datetime.now().strftime('%H:%M')}.", True
 
-    return None, True
+    return ejecutar_multimedia(texto)

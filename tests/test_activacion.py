@@ -32,14 +32,13 @@ class ActivacionTests(unittest.TestCase):
             self.assertEqual(self.activacion.procesar(frase), (None, True))
             self.assertTrue(self.activacion.esperando_activacion)
 
-    def test_un_comando_por_activacion(self):
+    def test_varios_comandos_por_activacion(self):
         self.activacion.procesar("con del")
         self.assertEqual(self.activacion.procesar("abre calculadora"), ("Respuesta", True))
-        self.assertTrue(self.activacion.esperando_activacion)
-        self.assertEqual(self.activacion.procesar("qué hora es"), (None, True))
-        self.ejecutar.assert_called_once_with("abre calculadora")
-        self.activacion.procesar("pcondell")
-        self.activacion.procesar("qué hora es")
+        self.assertFalse(self.activacion.esperando_activacion)
+        self.assertEqual(self.activacion.procesar("qué hora es"), ("Respuesta", True))
+        self.assertEqual(self.ejecutar.call_args_list,
+                         [call("abre calculadora"), call("qué hora es")])
         self.assertEqual(self.ejecutar.call_count, 2)
 
     def test_desconocidos_y_vacios_permiten_reintentar(self):
@@ -68,7 +67,7 @@ class IntegracionTests(unittest.TestCase):
         def frases():
             try:
                 yield from ("abre calculadora", "con del", "qué hora es",
-                            "cerrar", "pcondell", "cerrar pcondell", "abre calculadora")
+                            "pcondell", "cerrar pcondell", "abre calculadora")
             finally:
                 cerrado.append(True)
         asistente.escuchar.return_value = frases()

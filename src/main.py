@@ -9,7 +9,8 @@ from src.comandos.sistema import ejecutar_comando
 def atender(asistente):
     """Conecta el estado de activación con la escucha y la respuesta hablada."""
     activacion = ActivacionVoz(ejecutar_comando)
-    escucha = asistente.escuchar()
+    print("PCONDELL: esperando activación.")
+    escucha = asistente.escuchar(al_esperar=activacion.actualizar)
     try:
         for frase in escucha:
             print("Tú:", frase)
@@ -63,11 +64,15 @@ def _iniciar():
     hablar("PCONDELL está listo para ayudarte.")
 
     print("Di PCONDELL (o con del) y espera el saludo antes de dar una orden.")
-    print("Después de cada comando, vuelve a decir el nombre.")
+    print("Puedes dar varias órdenes; vuelve a esperar el nombre tras 20 segundos de inactividad.")
+    print("Di PCONDELL, descansa para desactivar la escucha de órdenes.")
     print("Puedes decir:")
     print("- Qué hora es")
     print("- Abrir calculadora")
     print("- Abrir bloc de notas")
+    print("- Abre Spotify / pon música / pausa la música")
+    print("- Siguiente canción / canción anterior")
+    print("- Sube el volumen / baja el volumen")
     print("- Cerrar")
 
     atender(asistente)
